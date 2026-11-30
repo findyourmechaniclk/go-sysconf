@@ -49,6 +49,12 @@ jobs:
       with:
         go-version: ${{ matrix.go-version }}
 
+    - name: Cache Go modules
+      uses: actions/cache@v4
+      with:
+        path: ~/go/pkg/mod
+        key: ${{ runner.os }}-go-${{ hashFiles('go.mod', 'go.sum') }}
+
     - name: Check formatting
       if: ${{ matrix.go-version == '1.27' && matrix.os == 'ubuntu-24.04' }}
       run: diff -u <(echo -n) <(gofmt -d .)
@@ -192,7 +198,7 @@ jobs:
     - name: Check out code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-    - name: Build and test on DragonFlyBSD ${{ env.DRAGONFLYBSD_RELEASE }}
+    - name: Build and test on DragonFlyBSD ${{ env.DRAGONFLYBSD_RELEASE }}
       uses: vmactions/dragonflybsd-vm@84881684c8771163f1dd37820a358aa3cd8bc2f2 # v1.3.5
       with:
         release: ${{ env.DRAGONFLYBSD_RELEASE }}
